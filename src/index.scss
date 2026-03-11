@@ -1,0 +1,14 @@
+$primary-color: #2563eb;
+$bg-color: #f8fafc;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: $bg-color;
+  color: #333;
+}
