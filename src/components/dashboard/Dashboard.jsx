@@ -1,88 +1,207 @@
 import {
-  Grid,
   Card,
   CardContent,
-  CardActions,
   Typography,
-  Button,
   Chip,
   Box,
+  Stack,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  TextField,
+  MenuItem,
+  DialogActions,
+  Button,
 } from "@mui/material";
+import MermaidDiagram from "../mermaid-diagram/MermaidDiagram";
+import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import { useState } from "react";
 
-function Dashboard({ requirements }) {
-  if (requirements.length === 0) {
+function Dashboard({ requirements, onDelete, onEdit }) {
+  // State to control the Edit Modal
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editingReq, setEditingReq] = useState(null);
+
+  // Form state for the modal
+  const [editTitle, setEditTitle] = useState("");
+  const [editType, setEditType] = useState("technical");
+  const [editDetails, setEditDetails] = useState("");
+
+  // Open the modal and pre-fill the data
+  const handleOpenEdit = (req) => {
+    setEditingReq(req);
+    setEditTitle(req.title);
+    setEditType(req.type);
+    setEditDetails(req.details);
+    setEditModalOpen(true);
+  };
+
+  // Submit the changes
+  const handleSaveEdit = () => {
+    onEdit(editingReq._id, {
+      title: editTitle,
+      type: editType,
+      details: editDetails,
+    });
+    setEditModalOpen(false);
+  };
+
+  if (!requirements || requirements.length === 0) {
     return (
-      <Typography
-        variant="h6"
-        align="center"
-        sx={{ mt: 8, color: "text.secondary" }}
-      >
-        No requirements logged yet. Add one above to get started.
+      <Typography variant="h6" align="center" sx={{ mt: 5, color: "#64748b" }}>
+        No requirements logged yet. Add one above!
       </Typography>
     );
   }
 
-  return (
-    <Box sx={{ mt: 6 }}>
-      <Typography
-        variant="h5"
-        sx={{ mb: 3, fontWeight: "bold", color: "#1e293b" }}
-      >
-        System Architecture Queue
-      </Typography>
+  // Helper function to assign colors and icons based on the AI's risk assessment
+  const getRiskStyles = (level) => {
+    switch (level) {
+      case "Critical":
+        return { color: "error", icon: <ErrorOutlineIcon /> };
+      case "Warning":
+        return { color: "warning", icon: <WarningAmberIcon /> };
+      case "Safe":
+      default:
+        return { color: "success", icon: <CheckCircleOutlineIcon /> };
+    }
+  };
 
-      <Grid container spacing={3}>
-        {requirements.map((req, index) => (
-          <Grid item xs={12} sm={6} md={4} key={index}>
-            <Card
-              elevation={2}
-              sx={{ height: "100%", display: "flex", flexDirection: "column" }}
-            >
-              <CardContent sx={{ flexGrow: 1 }}>
-                <Box
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 3, mt: 4 }}>
+      {requirements.map((req) => {
+        const risk = getRiskStyles(req.riskLevel);
+
+        return (
+          <Card key={req._id} elevation={3} sx={{ borderRadius: 2 }}>
+            <CardContent>
+              {/* Header: Title and Badges */}
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "flex-start",
+                  mb: 2,
+                }}
+              >
+                <Typography
+                  variant="h5"
+                  sx={{ fontWeight: "bold", color: "#0f172a" }}
+                >
+                  {req.title}
+                </Typography>
+
+                <Stack direction="row" spacing={1}>
+                  {/* Standard Type Badge */}
+                  <Chip
+                    label={req.type || "technical"}
+                    size="small"
+                    variant="outlined"
+                    sx={{ fontWeight: "bold" }}
+                  />
+                  {/* NEW: AI Risk Level Badge */}
+                  {req.riskLevel && (
+                    <Chip
+                      icon={risk.icon}
+                      label={`${req.riskLevel} (Score: ${req.riskScore})`}
+                      color={risk.color}
+                      size="small"
+                      sx={{ fontWeight: "bold" }}
+                    />
+                  )}
+                </Stack>
+
+                <IconButton
+                  onClick={() => handleOpenEdit(req)}
+                  color="primary"
+                  size="small"
                   sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "flex-start",
-                    mb: 2,
+                    backgroundColor: "#eff6ff",
+                    "&:hover": { backgroundColor: "#dbeafe" },
                   }}
                 >
-                  <Typography
-                    variant="h6"
-                    component="h4"
-                    sx={{ fontWeight: 600 }}
-                  >
-                    {req.title}
-                  </Typography>
-                  <Chip
-                    label={req.type}
-                    size="small"
-                    color={req.type === "technical" ? "primary" : "warning"}
-                    variant="outlined"
-                  />
-                </Box>
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ lineHeight: 1.6 }}
+                  <EditOutlinedIcon fontSize="small" />
+                </IconButton>
+
+                {/* The Delete Button */}
+                <IconButton
+                  onClick={() => onDelete(req._id)}
+                  color="error"
+                  size="small"
+                  sx={{
+                    backgroundColor: "#fee2e2",
+                    "&:hover": { backgroundColor: "#fecaca" },
+                  }}
                 >
-                  {req.details}
-                </Typography>
-              </CardContent>
-              <CardActions sx={{ p: 2, pt: 0 }}>
-                <Button
-                  fullWidth
-                  variant="outlined"
-                  color="inherit"
-                  sx={{ textTransform: "none" }}
-                >
-                  Generate Architecture Flow
-                </Button>
-              </CardActions>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
+                  <DeleteOutlineIcon fontSize="small" />
+                </IconButton>
+              </Box>
+
+              {/* Content Details */}
+              <Typography
+                variant="body1"
+                sx={{ color: "#334155", whiteSpace: "pre-wrap", mb: 2 }}
+              >
+                {req.details}
+              </Typography>
+
+              {/* AI Architecture Diagram */}
+              <MermaidDiagram chart={req.architectureFlow} />
+            </CardContent>
+          </Card>
+        );
+      })}
+
+      {/* THE EDIT MODAL */}
+      <Dialog
+        open={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle sx={{ fontWeight: "bold" }}>Edit Architecture</DialogTitle>
+        <DialogContent
+          sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}
+        >
+          <TextField
+            label="Title"
+            value={editTitle}
+            onChange={(e) => setEditTitle(e.target.value)}
+            fullWidth
+          />
+          <TextField
+            select
+            label="Requirement Type"
+            value={editType}
+            onChange={(e) => setEditType(e.target.value)}
+            fullWidth
+          >
+            <MenuItem value="technical">Technical</MenuItem>
+            <MenuItem value="non-technical">Non-Technical</MenuItem>
+          </TextField>
+          <TextField
+            label="Details"
+            value={editDetails}
+            onChange={(e) => setEditDetails(e.target.value)}
+            multiline
+            rows={4}
+            fullWidth
+          />
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setEditModalOpen(false)} color="inherit">
+            Cancel
+          </Button>
+          <Button onClick={handleSaveEdit} variant="contained" color="primary">
+            Save & Re-run AI
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
