@@ -1,35 +1,72 @@
 import {
+  Alert,
   Box,
   Button,
+  CircularProgress,
   MenuItem,
   Paper,
   TextField,
   Typography,
 } from "@mui/material";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Requirement } from "../../types/types";
 
-function RequirementForm({ onAdd }) {
+// Define exactly what props this component accepts
+interface RequirementFormProps {
+  onAdd: (newReq: Partial<Requirement>) => Promise<void>;
+}
+
+function RequirementForm({ onAdd }: RequirementFormProps) {
   // define component state
-  const [title, setTitle] = useState("");
-  const [reqType, setReqType] = useState("technical");
-  const [details, setDetails] = useState("");
+  const [title, setTitle] = useState<string>("");
+  const [reqType, setReqType] = useState<string>("technical");
+  const [details, setDetails] = useState<string>("");
 
-  const handleSubmit = (e) => {
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string>("");
+
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); // Prevents the page from refreshing
+    if (!title || !details) return;
 
     // Bundle the data into a single object
     const requirementData = {
       title,
       type: reqType,
       details,
-    };
+    } as Partial<Requirement>;
 
-    // 2. Send the data UP to App.jsx instead of console.log
-    onAdd(requirementData);
+    setIsSubmitting(true);
 
-    // Clear the form fields after submission
-    setTitle("");
-    setDetails("");
+    try {
+      // 2. Send the data UP to App.jsx instead of console.log
+      await onAdd(requirementData);
+
+      // Clear the form fields after submission
+      setTitle("");
+      setDetails("");
+      setReqType("technical");
+      setIsSubmitting(false);
+
+      navigate("/");
+    } catch (error: any) {
+      // alert(
+      //   "Failed to save the requirement. Please check your inputs and try again.",
+      // );
+      console.error("Submission failed:", error);
+
+      const backendMessage =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to save requirement.";
+
+      setErrorMessage(backendMessage);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -42,6 +79,11 @@ function RequirementForm({ onAdd }) {
       >
         Capture System Requirement
       </Typography>
+      {errorMessage && (
+        <Alert severity="error" sx={{ mb: 3, borderRadius: 1 }}>
+          {errorMessage}
+        </Alert>
+      )}
       <Box
         component="form"
         onSubmit={handleSubmit}
@@ -86,7 +128,11 @@ function RequirementForm({ onAdd }) {
             "&:hover": { backgroundColor: "#1d4ed8" },
           }}
         >
-          Log Requirement
+          {isSubmitting ? (
+            <CircularProgress size={26} color="inherit" />
+          ) : (
+            "Generate Architecture & Save"
+          )}
         </Button>
       </Box>
     </Paper>

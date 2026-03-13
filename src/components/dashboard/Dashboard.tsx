@@ -14,26 +14,34 @@ import {
   DialogActions,
   Button,
 } from "@mui/material";
-import MermaidDiagram from "../mermaid-diagram/MermaidDiagram";
+import MermaidDiagram from "../mermaid-diagram/MermaidDiagram.tsx";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { useState } from "react";
+import { Requirement } from "../../types/types.ts";
 
-function Dashboard({ requirements, onDelete, onEdit }) {
+// Define the exact shape of the props
+interface DashboardProps {
+  requirements: Requirement[];
+  onDelete: (id: string) => void;
+  onEdit: (id: string, updatedData: Partial<Requirement>) => void;
+}
+
+function Dashboard({ requirements, onDelete, onEdit }: DashboardProps) {
   // State to control the Edit Modal
-  const [editModalOpen, setEditModalOpen] = useState(false);
-  const [editingReq, setEditingReq] = useState(null);
+  const [editModalOpen, setEditModalOpen] = useState<boolean>(false);
+  const [editingReq, setEditingReq] = useState<Requirement | null>(null);
 
   // Form state for the modal
-  const [editTitle, setEditTitle] = useState("");
-  const [editType, setEditType] = useState("technical");
-  const [editDetails, setEditDetails] = useState("");
+  const [editTitle, setEditTitle] = useState<string>("");
+  const [editType, setEditType] = useState<string>("technical");
+  const [editDetails, setEditDetails] = useState<string>("");
 
   // Open the modal and pre-fill the data
-  const handleOpenEdit = (req) => {
+  const handleOpenEdit = (req: Requirement) => {
     setEditingReq(req);
     setEditTitle(req.title);
     setEditType(req.type);
@@ -43,11 +51,13 @@ function Dashboard({ requirements, onDelete, onEdit }) {
 
   // Submit the changes
   const handleSaveEdit = () => {
-    onEdit(editingReq._id, {
-      title: editTitle,
-      type: editType,
-      details: editDetails,
-    });
+    if (editingReq) {
+      onEdit(editingReq._id, {
+        title: editTitle,
+        type: editType as any,
+        details: editDetails,
+      });
+    }
     setEditModalOpen(false);
   };
 
@@ -60,7 +70,9 @@ function Dashboard({ requirements, onDelete, onEdit }) {
   }
 
   // Helper function to assign colors and icons based on the AI's risk assessment
-  const getRiskStyles = (level) => {
+  const getRiskStyles = (
+    level: "Safe" | "Warning" | "Critical" | undefined,
+  ) => {
     switch (level) {
       case "Critical":
         return { color: "error", icon: <ErrorOutlineIcon /> };

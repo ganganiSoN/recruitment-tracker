@@ -1,7 +1,12 @@
 // src/components/Navbar.jsx
 import { AppBar, Toolbar, Typography, Button, Box } from "@mui/material";
+import { Link } from "react-router-dom";
 
-function Navbar({ onLogout }) {
+interface NavbarProps {
+  onLogout: () => void;
+}
+
+function Navbar({ onLogout }: NavbarProps) {
   return (
     <AppBar
       position="static"
@@ -25,7 +30,20 @@ function Navbar({ onLogout }) {
         {/* Navbar Links & Logout Button */}
         <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
           <Button
-            href="#dashboard"
+            component={Link}
+            to="/hr"
+            sx={{
+              color: "#64748b",
+              textTransform: "none",
+              fontWeight: 500,
+              "&:hover": { color: "#10b981" },
+            }}
+          >
+            HR Section
+          </Button>
+          <Button
+            component={Link}
+            to="/"
             sx={{
               color: "#64748b",
               textTransform: "none",
@@ -37,7 +55,8 @@ function Navbar({ onLogout }) {
           </Button>
 
           <Button
-            href="#new"
+            component={Link}
+            to="/add"
             sx={{
               color: "#64748b",
               textTransform: "none",

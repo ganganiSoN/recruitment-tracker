@@ -8,8 +8,9 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import { Requirement } from "../../types/types";
 
-function Analytics({ requirements }) {
+function Analytics({ requirements }: { requirements: Requirement[] }) {
   // 1. If there is no data, don't render the charts
   if (!requirements || requirements.length === 0) return null;
 

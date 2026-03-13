@@ -1,14 +1,18 @@
 import { Box, Button, Link, Paper, TextField, Typography } from "@mui/material";
 import { useState } from "react";
-import api from "../../../api/axiosClient";
+import api from "../../../api/axiosClient.ts";
 
-function AuthForm({ onLogin }) {
-  const [isLoginMode, setIsLoginMode] = useState(true);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+interface AuthFormProps {
+  onLogin: (token: string) => void;
+}
 
-  const handleSubmit = async (e) => {
+function AuthForm({ onLogin }: AuthFormProps) {
+  const [isLoginMode, setIsLoginMode] = useState<boolean>(true);
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [error, setError] = useState<string>("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     setError("");
@@ -43,9 +47,9 @@ function AuthForm({ onLogin }) {
         setPassword("");
         alert("Registration successful! Please log in.");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.log("::: error.message", error.message);
-      setError(err.response?.data?.message || "Authentication failed");
+      setError(error.response?.data?.message || "Authentication failed");
     }
   };
 
